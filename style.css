@@ -58,5 +58,3 @@ main.chat-page{height:100vh;height:100dvh;min-height:0;max-width:none;padding:12
 
 .dashboard-hero .animated-character{animation:none;object-fit:contain;object-position:center bottom}.family-header-photo{animation:none!important}
 
-/* Match the visible height of square animated assets to portrait idle assets. */
-.dashboard-hero .animated-character[src$="-anim.webp"]{width:min(40%,330px);object-fit:contain;transform:scale(1.12);transform-origin:center bottom;transition:none}@media(max-width:600px){.dashboard-hero .animated-character[src$="-anim.webp"]{width:43%;transform:scale(1.24)}}
