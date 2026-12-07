@@ -2,7 +2,7 @@ import {createClient} from 'https://esm.sh/@supabase/supabase-js@2.95.3';
 const db=createClient('https://pdreizhekosyoyuuzwlr.supabase.co','sb_publishable_GVp5ZoE_AkxB6uq4HCJJ8Q_CxPWdJ6g');
 const root=document.querySelector('#root'), esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), cash=x=>Number(x||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}), today=()=>new Date().toLocaleDateString('en-CA'), roles=[['pai','Pai'],['mae','Mãe'],['filho','Filho'],['filha','Filha']];
 let user,profile,family,members=[],data={},page='Início',mode='login',msg='',month=new Date().toISOString().slice(0,7);
-const avatarFiles={carlos:'/a1.webp',pai:'/a2.webp',mae:'/a3.webp'};
+const avatarFiles={carlos:'/a1.png',pai:'/a2.png',mae:'/a3.png'};
 const avatars=[['carlos','Carlos'],['pai','Pai'],['mae','Mãe']];
 const avatarChoice=(selected='')=>'<fieldset class="avatar-picker"><legend>Escolha seu personagem</legend>'+avatars.map(([id,name])=>'<label><input type="radio" name="avatar_id" value="'+id+'" required '+(selected===id?'checked':'')+'><img onerror="this.onerror=null;this.src=this.src.replace(&quot;.webp&quot;,&quot;.png&quot;)" src="'+avatarFiles[id]+'" alt="'+name+'"><span>'+name+'</span></label>').join('')+'</fieldset>';
 const currentAvatar=()=>avatars.some(a=>a[0]===user?.user_metadata?.avatar_id)?user.user_metadata.avatar_id:'';
