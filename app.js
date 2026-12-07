@@ -8,6 +8,15 @@ const avatars=[['carlos','Carlos'],['pai','Nando'],['mae','Zana Guerra']];
 const avatarChoice=(selected='')=>'<fieldset class="avatar-picker"><legend>Escolha seu personagem</legend>'+avatars.map(([id,name])=>'<label><input type="radio" name="avatar_id" value="'+id+'" required '+(selected===id?'checked':'')+'><img onerror="this.onerror=null;this.src=this.src.replace(&quot;.webp&quot;,&quot;.png&quot;)" src="'+avatarFiles[id]+'" alt="'+name+'"><span>'+name+'</span></label>').join('')+'</fieldset>';
 const currentAvatar=()=>avatars.some(a=>a[0]===user?.user_metadata?.avatar_id)?user.user_metadata.avatar_id:'';
 const avatarHero=()=>currentAvatar()?'<img class="hero-avatar animated-character" data-static="'+avatarFiles[currentAvatar()]+'" onerror="this.onerror=null;this.src=this.dataset.static" src="'+(matchMedia('(prefers-reduced-motion: reduce)').matches?avatarFiles[currentAvatar()]:avatarFiles[currentAvatar()].replace('.webp','-anim.webp'))+'" alt="Seu personagem">':'<span class="hero-symbol" aria-hidden="true">✦</span>';
+
+// Preserve the original WebP canvas and frames; add the rest to the final frame.
+const avatarLoops=new Map();
+async function avatarLoop(url){
+ if(avatarLoops.has(url))return avatarLoops.get(url);
+ const task=(async()=>{const response=await fetch(url);if(!response.ok)throw Error('Avatar unavailable');const bytes=new Uint8Array(await response.arrayBuffer());const v=new DataView(bytes.buffer);const tag=i=>String.fromCharCode(...bytes.subarray(i,i+4));if(tag(0)!=='RIFF'||tag(8)!=='WEBP')throw Error('Invalid WebP');let last=-1,anim=-1,frames=0;for(let i=12;i+8<=bytes.length;){const n=v.getUint32(i+4,true);if(i+8+n>bytes.length)throw Error('Invalid chunk');if(tag(i)==='ANMF'&&n>=16){last=i+20;frames++;}if(tag(i)==='ANIM'&&n>=6)anim=i+8;i+=8+n+(n%2);}if(frames<2||anim<0)throw Error('No animated frames');const duration=bytes[last]+256*bytes[last+1]+65536*bytes[last+2];const pause=duration>=9000?duration:duration+9000;bytes[last]=pause&255;bytes[last+1]=(pause>>8)&255;bytes[last+2]=(pause>>16)&255;v.setUint16(anim+4,0,true);return URL.createObjectURL(new Blob([bytes],{type:'image/webp'}));})();avatarLoops.set(url,task);return task;
+}
+function prepareAvatar(){const img=root.querySelector('.dashboard-hero .animated-character');if(!img||img.dataset.loopReady||matchMedia('(prefers-reduced-motion: reduce)').matches)return;img.dataset.loopReady='1';avatarLoop(img.dataset.static.replace('.webp','-anim.webp')).then(url=>{if(img.isConnected)img.src=url}).catch(()=>{if(img.isConnected)img.src=img.dataset.static.replace('.webp','-anim.webp')});}
+new MutationObserver(prepareAvatar).observe(root,{childList:true,subtree:true});
 const tables=['tasks','finance_entries','goals','savings','family_events','shopping_items'];
 const field=(n,l,t='text',v='',extra='')=>'<label>'+l+'<input name="'+n+'" type="'+t+'" value="'+esc(v)+'" '+extra+'></label>';
 const select=(n,l,opts)=>'<label>'+l+'<select name="'+n+'">'+opts.map(([v,t])=>'<option value="'+esc(v)+'">'+esc(t)+'</option>').join('')+'</select></label>';
