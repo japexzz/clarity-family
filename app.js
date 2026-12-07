@@ -4,7 +4,7 @@ const root=document.querySelector('#root'), esc=x=>String(x??'').replace(/[&<>"'
 let user,profile,family,members=[],data={},page='Início',mode='login',msg='',month=new Date().toISOString().slice(0,7);
 const incomingInvite=new URL(location.href).searchParams.get('convite');let pendingInvite=incomingInvite||sessionStorage.getItem('clarity-invite')||'';if(incomingInvite){sessionStorage.setItem('clarity-invite',incomingInvite);mode='signup';}const inviteLink=()=>location.origin+'/?convite='+encodeURIComponent(family.invite_code);function clearInvite(){pendingInvite='';sessionStorage.removeItem('clarity-invite');const u=new URL(location.href);u.searchParams.delete('convite');history.replaceState(null,'',u);}
 const avatarFiles={carlos:'/a1.webp',pai:'/a2.webp',mae:'/a3.webp'};
-const avatars=[['carlos','Carlos'],['pai','Pai'],['mae','Mãe']];
+const avatars=[['carlos','Carlos'],['pai','Nando'],['mae','Zana Guerra']];
 const avatarChoice=(selected='')=>'<fieldset class="avatar-picker"><legend>Escolha seu personagem</legend>'+avatars.map(([id,name])=>'<label><input type="radio" name="avatar_id" value="'+id+'" required '+(selected===id?'checked':'')+'><img onerror="this.onerror=null;this.src=this.src.replace(&quot;.webp&quot;,&quot;.png&quot;)" src="'+avatarFiles[id]+'" alt="'+name+'"><span>'+name+'</span></label>').join('')+'</fieldset>';
 const currentAvatar=()=>avatars.some(a=>a[0]===user?.user_metadata?.avatar_id)?user.user_metadata.avatar_id:'';
 const avatarHero=()=>currentAvatar()?'<img onerror="this.onerror=null;this.src=this.src.replace(&quot;.webp&quot;,&quot;.png&quot;)" class="hero-avatar" src="'+avatarFiles[currentAvatar()]+'" alt="Seu personagem">':'<span class="hero-symbol" aria-hidden="true">✦</span>';
