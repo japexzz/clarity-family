@@ -83,3 +83,10 @@ root.addEventListener('click',e=>{const b=e.target.closest('[data-action="chat-d
 
 root.addEventListener('change',e=>{if(e.target.name!=='photo'||!e.target.closest('.wa-compose'))return;const box=document.getElementById('wa-attachment'),f=e.target.files[0];if(box){box.hidden=!f;box.textContent=f?'Anexo: '+f.name+' · '+(f.size/1048576).toFixed(1)+' MB':'';}});
 root.addEventListener('keydown',e=>{if(e.target.matches('.wa-compose textarea')&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();e.target.form.requestSubmit();}});
+
+let chatAudio, soundScope='', soundCursor=null, soundBusy=false;
+function unlockChatAudio(){try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;chatAudio ||= new AC();if(chatAudio.state==='suspended')chatAudio.resume().catch(()=>{});}catch{}}
+document.addEventListener('pointerdown',unlockChatAudio,{passive:true});document.addEventListener('keydown',unlockChatAudio);
+function chatChime(){if(!chatAudio||chatAudio.state!=='running')return;const t=chatAudio.currentTime;[880,1174].forEach((hz,i)=>{const o=chatAudio.createOscillator(),g=chatAudio.createGain(),start=t+i*.095;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(.12,start+.015);g.gain.exponentialRampToValueAtTime(.001,start+.19);o.connect(g);g.connect(chatAudio.destination);o.start(start);o.stop(start+.2);});}
+async function pollChatSound(){if(soundBusy)return;if(!user||!family){soundScope='';soundCursor=null;return;}const scope=user.id+':'+family.id;if(scope!==soundScope){soundScope=scope;soundCursor=null;}soundBusy=true;try{const result=await db.from('family_chat').select('id,created_at').eq('family_id',family.id).neq('sender_id',user.id).order('created_at',{ascending:false}).order('id',{ascending:false}).limit(1);if(result.error||scope!==user?.id+':'+family?.id)return;const row=result.data?.[0];const next=row?row.created_at+'|'+row.id:'';if(soundCursor!==null&&next&&next>soundCursor)chatChime();soundCursor=next;}catch{}finally{soundBusy=false;}}
+setInterval(pollChatSound,3000);
